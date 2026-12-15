@@ -6,6 +6,7 @@ from myhash import sha256,bit_difference
 from blockchain.merkle import merkle_root, merkle_proof, verify_proof
 from blockchain import storage
 from blockchain.block import block_hash
+from blockchain.mining import mine_block
 
 class TestSha256(unittest.TestCase):
     def test_empty(self):
@@ -35,6 +36,30 @@ class TestMerkle(unittest.TestCase):
         for i, r in enumerate(records):
             self.assertTrue(verify_proof(r,merkle_proof(records,i),root))
         self.assertFalse(verify_proof("fake",merkle_proof(records,0),root))
+
+class TestChain(unittest.TestCase):
+    def setUp(self):
+        self.path = os.path.join(tempfile.mkdtemp(), "chain.json")
+        self.state = storage.open_chain(self.path, "Miner1")
+
+    def test_mining_and_valid(self):
+        self.state["pending"] += ["Alice -> Bob: 30", "Bob -> Carol: 10", "Carol -> Alice: 5"]
+        block = mine_block(self.state, "Miner1")
+        self.assertTrue(block["hash"].startswith("00"))
+        self.assertEqual(block["hash"], block_hash(block))
+        self.assertTrue(block["records"][0].startswith("reward -> Miner1: 50"))
+        self.assertEqual(len(block["records"]), 4)
+        self.assertEqual(self.state["pending"], [])
+        mine_block(self.state, "Miner2")      
+
+
+    def test_shared_file(self):
+        self.state["pending"].append("Alice -> Bob: 30")
+        mine_block(self.state, "Miner1")
+        storage.save(self.path, self.state)
+        other = storage.load(self.path)      
+        self.assertEqual(len(other["blocks"]), 2)
+
 
 if __name__=="__main__":
     unittest.main()
