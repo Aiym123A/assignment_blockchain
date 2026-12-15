@@ -1,6 +1,11 @@
 import unittest
+import os
+import tempfile
+import copy
 from myhash import sha256,bit_difference
 from blockchain.merkle import merkle_root, merkle_proof, verify_proof
+from blockchain import storage
+from blockchain.block import block_hash
 
 class TestSha256(unittest.TestCase):
     def test_empty(self):
