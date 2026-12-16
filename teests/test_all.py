@@ -7,6 +7,7 @@ from blockchain.merkle import merkle_root, merkle_proof, verify_proof
 from blockchain import storage
 from blockchain.block import block_hash
 from blockchain.mining import mine_block
+from blockchain.verify import find_error
 
 class TestSha256(unittest.TestCase):
     def test_empty(self):
@@ -39,26 +40,38 @@ class TestMerkle(unittest.TestCase):
 
 class TestChain(unittest.TestCase):
     def setUp(self):
-        self.path = os.path.join(tempfile.mkdtemp(), "chain.json")
-        self.state = storage.open_chain(self.path, "Miner1")
-
+        self.path=os.path.join(tempfile.mkdtemp(), "chain.json")
+        self.state=storage.open_chain(self.path, "Miner1")
     def test_mining_and_valid(self):
-        self.state["pending"] += ["Alice -> Bob: 30", "Bob -> Carol: 10", "Carol -> Alice: 5"]
-        block = mine_block(self.state, "Miner1")
+        self.state["pending"]+=["Alice -> Bob: 30", "Bob -> Carol: 10", "Carol -> Alice: 5"]
+        block=mine_block(self.state, "Miner1")
         self.assertTrue(block["hash"].startswith("00"))
         self.assertEqual(block["hash"], block_hash(block))
         self.assertTrue(block["records"][0].startswith("reward -> Miner1: 50"))
         self.assertEqual(len(block["records"]), 4)
         self.assertEqual(self.state["pending"], [])
-        mine_block(self.state, "Miner2")      
-
-
+        mine_block(self.state,"Miner2")   
+        self.assertIsNone(find_error(self.state["blocks"]))   
     def test_shared_file(self):
         self.state["pending"].append("Alice -> Bob: 30")
-        mine_block(self.state, "Miner1")
-        storage.save(self.path, self.state)
-        other = storage.load(self.path)      
-        self.assertEqual(len(other["blocks"]), 2)
+        mine_block(self.state,"Miner1")
+        storage.save(self.path,self.state)
+        other=storage.load(self.path)      
+        self.assertEqual(len(other["blocks"]),2)
+        self.assertIsNone(find_error(other["blocks"]))
+    def test_changed_record_detected(self):
+        for name in ["Alice","Bob"]:
+            self.state["pending"].append(name + "->Carol: 1")
+            mine_block(self.state, "Miner1")
+        bad=copy.deepcopy(self.state["blocks"])
+        bad[1]["records"][1]="Alice->Carol: 1000"
+        self.assertEqual(find_error(bad),"Block 1: wrong Merkle root")
+    def test_changed_hash_detected(self):
+        mine_block(self.state,"Miner1")
+        mine_block(self.state,"Miner1")
+        bad = copy.deepcopy(self.state["blocks"])
+        bad[1]["hash"]="00"+"f"*62
+        self.assertEqual(find_error(bad),"Block 1: wrong block hash")
 
 
 if __name__=="__main__":
