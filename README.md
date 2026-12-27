@@ -1,101 +1,145 @@
-# Assignment 1
-# Project Description:
-This project is a simplified blockchain implemented in Python. It demonstrates cryptographic hashing, Merkle trees,block structure,Proof of Work,blockchain verification and interaction between two clients using a shared JSON file.
+# Assignment 2
+## Project Description
 
-# Project Structure
+This project extends Assignment 1 by implementing RSA encryption,digital signatures, wallets, UTXO transactions, Proof of Stake,blockchain verification and a console interface.SHA-256 and Merkle trees are reused from Assignment 1.
+
+## Project Structure
+```
 assignment_blockchain/
 ├── myhash/
-│   ├── __init__.py
-│   └── sha256.py
 ├── blockchain/
-│   ├── __init__.py
-│   ├── merkle.py
-│   ├── block.py
-│   ├── storage.py
-│   ├── mining.py
-│   └── verify.py
 ├── teests/
+├── assignment2/
+│   ├── myrsa/
+│   │   ├── __init__.py
+│   │   └── rsa.py
+│   ├── mysign/
+│   │   ├── __init__.py
+│   │   └── signature.py
+│   ├── teests/
+│   │   ├── __init__.py
+│   │   └── test_a2.py
 │   ├── __init__.py
-│   └── test_all.py
+│   ├── __main__.py
+│   ├── wallet.py
+│   ├── transaction.py
+│   ├── chain.py
+│   ├── verify.py
+│   ├── demo.py
+│   └── .gitignore
 ├── avalanche.py
 ├── client.py
 ├── .gitignore
 └── README.md
+```
 
-# Implemented Tasks
-Task 1 - SHA-256 hash function and avalanche effect 
-Task 2 - Merkle tree, Merkle root, and Merkle proof 
-Task 3 - Block structure, genesis block, and JSON storage 
-Task 4 - Mining using Proof of Work 
-Task 5 - Blockchain verification and detection of modified data 
-Task 6 - Console interface and shared blockchain file 
+## Implemented Tasks
+Task 1 - RSA encryption and decryption
+Task 2 - Digital signatures
+Task 3 - Wallets and account addresses
+Task 4 - Transactions and UTXO
+Task 5 - Block creation and Proof of Stake
+Task 6 - Blockchain verification
+Task 7 - Console interface and blockchain explorer
 
-# Requirements
+## Requirements
 - Python 3.12
 - No external Python packages are required.
 
-# How to Run
-Run the following command from the project directory:
-python3 client.py Miner1 chain.json
+## How to Run
+Run from the project directory:
+```bash
+python3 -m assignment2
+```
 
-To start a second client, open another terminal and run:
-python3 client.py Miner2 chain.json
+Alternatively:
+```bash
+python3 client.py
+```
+To demonstrate two clients, open two terminals and run the same command in both:
 
-Both clients use the same JSON file. Changes saved by one client can be read by the other.
+```bash
+python3 client.py assignment2/data/practice.json assignment2/data/practice_wallet.json
+```
+Both clients use the same blockchain and wallet files.
 
-# Console Menu
-Option | Description 
-1 - Add a record 
-2 - Show waiting records 
-3 - Mine a new block 
-4 - Verify the blockchain 
-5 - Show blocks and block details 
-6 - Check a record with a Merkle proof 
-0 - Exit 
+## Console Menu
+| Option | Description |
+|--------|-------------|
+| 1 | Create account |
+| 2 | Balances |
+| 3 | Send |
+| 4 | Stake |
+| 5 | Unstake |
+| 6 | Create block |
+| 7 | Verify |
+| 8 | Show blocks |
+| 9 | Find transaction |
+| 10 | Account history |
+| 11 | Merkle proof |
+| 12 | Pending transactions |
+| 13 | Inbox |
+| 0 | Exit |
 
-# Algorithms
-# SHA-256
-The hash function accepts text or bytes and returns a 256-bit hash represented as a 64-character hexadecimal string.
+## Algorithms
+### RSA
+RSA uses public and private keys for encryption and decryption.The key size is 512 bits.
 
-### Merkle Tree
-Each record is hashed to create a leaf. Neighbouring hashes are concatenated and hashed until a single Merkle root is obtained. If a level contains an odd number of hashes, the last hash is duplicated.
+### Digital Signatures
+Transactions are signed using the sender's private key.The signature is verified using the corresponding public key.
 
-### Proof of Work
-The mining process starts with a nonce of zero and increments it until the block hash begins with `00`.
-The miner receives a reward of 50 units. All waiting records are included in the new block.
+### UTXO
+Transactions spend unspent outputs and create new outputs.The system checks balances, signatures and prevents double spending.
+
+### Proof of Stake
+Validators are selected according to their locked coins.
+- Genesis stake: 50 coins
+- New account balance after confirmation: 100 coins
+- Validator reward: 10 coins
 
 ### Blockchain Verification
-The verification process checks:
-- Block numbers
-- Previous block hashes
-- Merkle roots
-- Block hashes
-- Proof of Work, except for the genesis block
-If an error is detected, the program displays the number of the damaged block and the reason.
+The verification process checks block hashes, previous hashes,Merkle roots, transaction signatures, validators, double spending and the total number of coins.
 
 ## Testing
-Run all unit tests:
-python3 -m unittest teests.test_all -v
+Run Assignment 2 tests:
+```bash
+python3 -m unittest assignment2.teests.test_a2 -v
+```
 
-The project contains 14 unit tests covering SHA-256, Merkle trees, mining, shared storage, and blockchain verification.
-All 14 tests passed.
+Run all tests:
+```bash
+python3 -m unittest discover -v
+```
 
-To demonstrate the avalanche effect, run:
-python3 avalanche.py
+Test results:
+- Assignment 1: 14 tests passed.
+- Assignment 2: 29 tests passed.
+- Total: 43 tests passed.
+
+## Demonstration
+```bash
+python3 -m assignment2.demo
+```
+
+The demonstration includes:
+- Modified transaction amount
+- Double spending
+- Forged signature
+- Incorrect validator
+- RSA encryption and digital signatures
+- Proof of Stake experiment with 100 blocks
 
 ## Limitations
-- The blockchain uses a local JSON file instead of a real peer-to-peer network.
-- Mining difficulty is fixed.
-- Records are stored as plain text.
-- Digital signatures, wallets, and balance validation are not implemented.
-- Concurrent file writes are not protected by file locking.
+- Local JSON storage instead of a peer-to-peer network.
+- Educational RSA implementation.
+- Public transaction notes.
+- No file locking for concurrent writes.
+- Private keys are stored locally and must not be published.
 
 ## Authorship and Tool Usage
 Student: Aiym Zhumagazina
 Programming language: Python
 Development environment: Visual Studio Code
-AI-assisted files and code contributions: None.
-Merkle tree implementation authorship: Aiym Zhumagazina
 
 ## Disclaimer
-This project is intended for educational purposes only.It has not been professionally audited and must not be used for real money,financial transactions, or sensitive data.
+This project is intended for educational purposes only.It must not be used for real money, financial transactions or sensitive data.
