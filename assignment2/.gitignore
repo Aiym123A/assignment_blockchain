@@ -1,0 +1,6 @@
+data/
+*.json
+*.json.tmp
+__pycache__/
+*.pyc
+.DS_Store
